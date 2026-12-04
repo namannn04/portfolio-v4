@@ -71,13 +71,22 @@ scene.add(room.group);
 const SCREEN_PX = { w: 1280, h: 960 };
 const wrap = document.createElement('div');
 wrap.className = 'screen-wrap';
+// The power-on animation runs on an inner element: animating the CSS3D element itself
+// would override the 3D transform the renderer writes to it.
+const tube = document.createElement('div');
+tube.className = 'screen-tube';
 const iframe = document.createElement('iframe');
 iframe.title = 'NamanOS';
 iframe.allow = 'autoplay';
-wrap.appendChild(iframe);
+tube.appendChild(iframe);
+wrap.appendChild(tube);
+// Browsers lose precision when CSS 3D transforms use metre-sized units, so the CSS scene
+// lives at 1000x scale and is drawn with a scaled copy of the camera.
+const CSS_SCALE = 1000;
+const cssCamera = new THREE.PerspectiveCamera(camera.fov, camera.aspect, 10, 40000);
 const cssObj = new CSS3DObject(wrap);
-cssObj.position.copy(SCREEN.center);
-cssObj.scale.setScalar(SCREEN.width / SCREEN_PX.w);
+cssObj.position.copy(SCREEN.center).multiplyScalar(CSS_SCALE);
+cssObj.scale.setScalar((SCREEN.width / SCREEN_PX.w) * CSS_SCALE);
 cssScene.add(cssObj);
 
 // ---------- camera rig ----------
@@ -150,12 +159,14 @@ function focusScreen() {
   mode = 'to-focus';
   audio.whoosh();
   capture.classList.add('off');
+  document.body.classList.add('focused');
   startTween(focusPose, 1.3);
   showHint('Press <kbd>ESC</kbd> or click outside the screen to step back', 4000);
 }
 function unfocus() {
   if (mode !== 'focus' && mode !== 'to-focus') return;
   mode = 'to-idle';
+  document.body.classList.remove('focused');
   audio.whoosh();
   capture.classList.remove('off');
   (document.activeElement as HTMLElement | null)?.blur?.();
@@ -242,6 +253,8 @@ addEventListener('message', (e) => {
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  cssCamera.aspect = camera.aspect;
+  cssCamera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   cssRenderer.setSize(innerWidth, innerHeight);
   if (mode === 'focus') {
@@ -308,10 +321,16 @@ function tick() {
     room.dust.rotation.y = Math.sin(t * 0.05) * 0.1;
     room.dust.position.y = Math.sin(t * 0.2) * 0.02;
   }
+  // fade dust out as the camera nears the glass so specks never sit on top of the page
+  const near = THREE.MathUtils.clamp((camPos.distanceTo(SCREEN.center) - 0.45) / 0.5, 0, 1);
+  (room.dust.material as THREE.PointsMaterial).opacity = near * 0.55;
+  room.dust.visible = near > 0.01;
   room.lamp.intensity = 9 + Math.sin(t * 2.1) * 0.08;
 
   renderer.render(scene, camera);
-  cssRenderer.render(cssScene, camera);
+  cssCamera.position.copy(camera.position).multiplyScalar(CSS_SCALE);
+  cssCamera.quaternion.copy(camera.quaternion);
+  cssRenderer.render(cssScene, cssCamera);
   requestAnimationFrame(tick);
 }
 
@@ -345,8 +364,10 @@ enterBtn.addEventListener('click', () => {
   startTween(() => idlePose(clock.elapsedTime), 3.2);
   setTimeout(() => {
     audio.powerOn();
-    wrap.classList.add('power-on');
+    tube.classList.add('power-on');
     iframe.src = '/os.html';
   }, 1200);
   setTimeout(() => showHint(isTouch ? 'Tap the monitor to use the computer · drag to look around' : 'Click the monitor to use the computer · drag to look around', 6000), 3400);
 });
+
+if (import.meta.env.DEV) Object.assign(window, { __dbg: { room, scene, camera, renderer } });

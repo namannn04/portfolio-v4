@@ -13,7 +13,7 @@ import {
 } from './textures';
 
 export const DESK_Y = 0.75;
-export const SCREEN = { center: new THREE.Vector3(0, 1.135, -0.084), width: 0.384, height: 0.288 };
+export const SCREEN = { center: new THREE.Vector3(0, 1.135, -0.0785), width: 0.384, height: 0.288 };
 
 export type Room = {
   group: THREE.Group;
@@ -208,14 +208,16 @@ function buildMonitor(g: THREE.Group, clickables: THREE.Object3D[]) {
   frameShape.lineTo(0.215, 0.17);
   frameShape.lineTo(-0.215, 0.17);
   const hole = new THREE.Path();
-  const hw = SCREEN.width / 2;
-  const hh = SCREEN.height / 2;
+  // the hole is grown by the bevel size so the bevel stops exactly at the glass edge
+  const BEVEL = 0.004;
+  const hw = SCREEN.width / 2 + BEVEL;
+  const hh = SCREEN.height / 2 + BEVEL;
   hole.moveTo(-hw, -hh);
   hole.lineTo(-hw, hh);
   hole.lineTo(hw, hh);
   hole.lineTo(hw, -hh);
   frameShape.holes.push(hole);
-  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(frameShape, { depth: 0.012, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }), mat('#2a2925', { roughness: 0.4 }));
+  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(frameShape, { depth: 0.012, bevelEnabled: true, bevelSize: BEVEL, bevelThickness: 0.005, bevelSegments: 2 }), mat('#2a2925', { roughness: 0.4 }));
   frame.position.set(0, SCREEN.center.y, -0.092);
   monitor.add(frame);
 
