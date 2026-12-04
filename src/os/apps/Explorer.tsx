@@ -176,11 +176,14 @@ function Home({ go }: { go: (p: Page) => void }) {
       <h2 className="section-h">Featured builds</h2>
       <div className="feat-grid">
         {projects
-          .filter((p) => p.image)
+          .filter((p) => p.featured)
           .map((p) => (
             <button key={p.id} className="feat" onClick={() => go('projects')}>
-              <img src={p.image} alt="" />
-              <span>{p.title}</span>
+              {p.image ? <img src={p.image} alt="" /> : <div className="feat-ph">{p.title}</div>}
+              <span>
+                {p.title}
+                {p.date && <small className="pdate">{p.date}</small>}
+              </span>
             </button>
           ))}
       </div>
@@ -250,8 +253,17 @@ function ExperiencePage() {
           <h2>{e.title}</h2>
           <div className="xp-meta">
             {e.company} · {e.period}
+            {e.location && <> · {e.location}</>}
           </div>
-          <p>{e.description}</p>
+          {e.highlights ? (
+            <ul className="bullets">
+              {e.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>{e.description}</p>
+          )}
           <div>
             {e.skills.map((s) => (
               <span key={s} className="tag">
@@ -270,7 +282,10 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void }) {
     <button className="pcard" onClick={onOpen}>
       <div className="pcard-img">{p.image ? <img src={p.image} alt="" /> : <div className="pcard-ph">{p.title.slice(0, 2).toUpperCase()}</div>}</div>
       <div className="pcard-body">
-        <b>{p.title}</b>
+        <b>
+          {p.title}
+          {p.date && <small className="pdate">{p.date}</small>}
+        </b>
         {p.status && <span className="pill warn">{p.status}</span>}
         <span className="muted">{p.description}</span>
         <div>
@@ -296,12 +311,20 @@ function Projects() {
         </button>
         <div className="eyebrow" style={{ marginTop: 18 }}>
           {open.kind === 'group' ? 'GROUP PROJECT' : 'SOLO PROJECT'}
+          {open.date && ` · ${open.date.toUpperCase()}`}
         </div>
         <h1>
           {open.title} {open.status && <span className="pill warn">{open.status}</span>}
         </h1>
         {open.image && <img src={open.image} alt="" className="proj-hero" />}
         <p className="lead">{open.description}</p>
+        {open.highlights && (
+          <ul className="bullets">
+            {open.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        )}
         {open.contribution && (
           <div className="callout">
             <b>⛏ My contribution</b>
@@ -335,18 +358,18 @@ function Projects() {
       <div className="eyebrow">BUILD GALLERY</div>
       <h1>Projects</h1>
       <p className="lead">Web apps built with teams and on my own. Click a card for the full story.</p>
-      <h2 className="section-h">⚔ Group projects</h2>
-      <div className="pgrid">
-        {projects
-          .filter((p) => p.kind === 'group')
-          .map((p) => (
-            <ProjectCard key={p.id} p={p} onOpen={() => setOpen(p)} />
-          ))}
-      </div>
       <h2 className="section-h">🛠 Solo projects</h2>
       <div className="pgrid">
         {projects
           .filter((p) => p.kind === 'solo')
+          .map((p) => (
+            <ProjectCard key={p.id} p={p} onOpen={() => setOpen(p)} />
+          ))}
+      </div>
+      <h2 className="section-h">⚔ Group projects</h2>
+      <div className="pgrid">
+        {projects
+          .filter((p) => p.kind === 'group')
           .map((p) => (
             <ProjectCard key={p.id} p={p} onOpen={() => setOpen(p)} />
           ))}

@@ -120,3 +120,18 @@
   .stat-row { grid-template-columns: repeat(2, 1fr); }
   .exp-nav:first-child { padding: 4px 6px; }
 }
+
+/* resume-style bullet lists */
+.bullets { margin: 0 0 14px; padding-left: 0; list-style: none; }
+.bullets li { position: relative; padding-left: 20px; margin-bottom: 8px; line-height: 1.6; font-size: 14px; color: #2a2a2a; }
+.bullets li::before { content: '▸'; position: absolute; left: 2px; color: #b26f00; }
+.pdate { float: right; font: 11px var(--mono); color: #8a857b; font-weight: normal; margin-left: 8px; line-height: 2; }
+.feat-ph {
+  aspect-ratio: 16 / 8;
+  display: grid;
+  place-items: center;
+  border-bottom: 2px solid #121212;
+  font: 40px var(--pixel);
+  color: var(--accent);
+  background: repeating-linear-gradient(45deg, #161616 0 10px, #1d1d1d 10px 20px);
+}

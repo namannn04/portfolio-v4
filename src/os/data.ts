@@ -29,7 +29,9 @@ export type Experience = {
   title: string;
   company: string;
   period: string;
+  location?: string;
   description: string;
+  highlights?: string[];
   skills: string[];
   image?: string;
   current?: boolean;
@@ -41,7 +43,14 @@ export const experience: Experience[] = [
     title: 'Software Developer',
     company: 'Flickly',
     period: 'Aug 2026 - Present',
+    location: 'Remote, Gurugram, India',
     current: true,
+    highlights: [
+      'Built a content management system for case studies, playbooks, thought leadership, videos, and newsroom content, with admin editing, previews, and publishing workflows.',
+      'Developed AI survey question scoring and improvement suggestions across the Next.js app and Python agent, including scoring rules, LLM evaluation, caching, and tests.',
+      'Implemented admin controls for survey analytics access, user impersonation, and invitation management.',
+      'Improved public-page SEO with metadata, canonical URLs, structured data, and sitemap updates.',
+    ],
     description:
       'At Flickly, I built a content management system for case studies, playbooks, thought leadership, videos, and newsroom content, with admin editing, previews, and publishing workflows. I developed AI survey question scoring and improvement suggestions across the Next.js app and Python agent, including scoring rules, LLM evaluation, caching, and tests. I also implemented admin controls for survey analytics access, user impersonation, and invitations, and improved public-page SEO with metadata, canonical URLs, structured data, and sitemap updates.',
     skills: ['Next.js', 'Python', 'AI Agents', 'LLM Evaluation', 'CMS', 'SEO'],
@@ -51,10 +60,17 @@ export const experience: Experience[] = [
     title: 'SDE Intern',
     company: 'Zelosify',
     period: 'Jul 2025 - Sept 2025',
+    location: 'Remote, Tamil Nadu, India',
     image: '/assets/zelosify.jpg',
+    highlights: [
+      'Developed and enhanced full-stack dashboard features using Next.js, Node.js, and PostgreSQL, improving user workflows and data management.',
+      'Integrated Amazon S3 for secure PDF uploads with dynamic S3 key generation and efficient file handling.',
+      'Implemented authentication and role-based access control using Keycloak across multiple dashboards.',
+      'Explored and integrated LLM-powered tools, including automatic ER diagram generation for improved database understanding.',
+    ],
     description:
       'Zelosify is a growing technology company focused on simplifying Vendor and Contract Management for large enterprises. The company provides a platform where organizations can manage their entire vendor ecosystem — from contract creation and approvals to onboarding, workflow tracking, and compliance management in a secure and automated way. As a Software Development Engineer, I built responsive landing pages and role-based dashboards while maintaining CI/CD pipelines. I also implemented secure multi-user authentication via Keycloak and managed cloud storage using AWS S3.',
-    skills: ['Next.js', 'TypeScript', 'Keycloak', 'Node.js', 'PostgreSQL with Prisma ORM', 'Docker', 'AWS S3', 'Postman'],
+    skills: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'Keycloak', 'AWS S3', 'Docker', 'LLM tooling'],
   },
   {
     id: 'gdg',
@@ -90,10 +106,45 @@ export type Project = {
   demoUrl?: string;
   githubUrl?: string;
   contribution?: string;
+  highlights?: string[];
   status?: string;
+  date?: string;
+  featured?: boolean;
 };
 
 export const projects: Project[] = [
+  {
+    id: 'launchly',
+    title: 'Launchly',
+    kind: 'solo',
+    date: 'Apr 2026',
+    featured: true,
+    description:
+      'A full-stack deployment platform: connect a GitHub repository, set environment variables, and deploy the app to a live subdomain.',
+    highlights: [
+      'Built a full-stack deployment platform that lets users connect GitHub repositories, configure environment variables, and deploy apps on live subdomains.',
+      'Designed an asynchronous deployment pipeline using Redis + BullMQ, with worker-based processing for cloning, installing, building, and starting runtimes.',
+      'Implemented runtime detection for Next.js, Node.js, and static projects, along with health checks, status tracking, and live deployment logs.',
+      'Developed subdomain-based routing and a dashboard to monitor deployment status, logs, and live URLs.',
+    ],
+    tags: ['Next.js', 'PostgreSQL', 'Prisma', 'Redis', 'BullMQ', 'Node.js'],
+  },
+  {
+    id: 'presora',
+    title: 'Presora',
+    kind: 'solo',
+    date: 'Aug 2025',
+    featured: true,
+    description:
+      'A prescription safety platform for hospitals, doctors, and patients, with a medicine intelligence engine and healthcare-grade access control.',
+    highlights: [
+      'Developed a prescription safety platform for hospitals, doctors, and patients with secure role-based access control.',
+      'Built a medicine intelligence engine leveraging a 250K+ medicine dataset, PostgreSQL trigram search, and fuzzy matching for real-time autocomplete.',
+      'Designed patient health records, medication history, allergy tracking, and prescription management workflows.',
+      'Implemented TOTP-based multi-factor authentication and consent-driven patient record access for healthcare-grade security.',
+    ],
+    tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Redis', 'Celery', 'Keycloak', 'Cloudinary', 'Docker'],
+  },
   {
     id: 'spark',
     title: 'SPARK',
@@ -108,14 +159,22 @@ export const projects: Project[] = [
   },
   {
     id: 'careercompass',
-    title: 'careerCompass',
+    title: 'Career Compass',
     kind: 'group',
+    date: 'Sept 2024',
+    featured: true,
     image: '/assets/careercompass.jpg',
+    highlights: [
+      'Developed a career guidance platform with AI tools, roadmaps, and productivity techniques.',
+      'Guiding roadmaps of 500+ careers.',
+      'Created an admin panel using Node.js and Express to manage registrations and data.',
+      'Built an interactive UI with React.js and Framer Motion, including profile and pagination features.',
+    ],
     description:
       'CareerCompass is a project providing detailed career guidance using both manual resources and AI. Users can explore 500+ careers, learning about paths, skills, qualifications, counseling, and strategies.',
     contribution:
       'I contributed to the full stack: frontend UI/design, backend logic, and authentication. I also developed the admin panel for managing counselors and applications.',
-    tags: ['React', 'Node.js', 'Express.js', 'Firebase', 'Tailwind CSS'],
+    tags: ['Next.js', 'PostgreSQL', 'Prisma', 'Firebase', 'Node.js', 'Express.js', 'Framer Motion'],
     demoUrl: 'https://careercompass-xi.vercel.app/',
     githubUrl: 'https://github.com/namannn04/careerCompass',
   },
@@ -164,14 +223,14 @@ export const projects: Project[] = [
 ];
 
 export const skills: Record<string, string[]> = {
-  Languages: ['JavaScript', 'TypeScript', 'Python', 'Java', 'C', 'C++', 'HTML', 'CSS', 'SQL', 'DOM'],
+  Languages: ['JavaScript', 'TypeScript', 'Python', 'C', 'C++', 'HTML', 'CSS', 'SQL'],
   'Libraries & Frameworks': [
-    'React', 'Next.js', 'Node.js', 'Express.js', 'TailwindCSS', 'Redux', 'Rest API', 'Framer Motion',
-    'Mongoose ODM', 'Bootstrap', 'Prisma', 'shadcn/ui', 'JWT', 'Bcrypt', 'Material-UI',
+    'Next.js', 'React', 'Node.js', 'Express.js', 'FastAPI', 'Prisma', 'TailwindCSS', 'shadcn/ui', 'Redux',
+    'REST APIs', 'JWT', 'Bcrypt', 'Framer Motion', 'Material-UI', 'Bootstrap', 'Mongoose ODM',
   ],
-  Databases: ['MongoDB', 'MySQL', 'Firebase', 'PostgreSQL'],
-  'Tools & Platforms': ['Git', 'AWS', 'Vercel', 'Netlify', 'Render', 'Figma', 'VS Code', 'Postman', 'GitHub Actions', 'Cloudinary'],
-  'Soft Skills': ['Problem Solving', 'Teamwork', 'Leadership', 'Adaptability'],
+  'Databases & Queues': ['PostgreSQL', 'MongoDB', 'MySQL', 'Firebase', 'Redis', 'BullMQ', 'Celery'],
+  'Tools & Platforms': ['Git', 'Docker', 'AWS', 'Keycloak', 'Vercel', 'Netlify', 'Render', 'Cloudinary', 'GitHub Actions', 'Postman', 'Figma', 'VS Code'],
+  'Soft Skills': ['Leadership', 'Adaptability', 'Teamwork', 'Problem Solving'],
 };
 
 export const socials = [
