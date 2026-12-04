@@ -99,6 +99,7 @@ export function Chess() {
             maxWidth: '100%',
             display: 'grid',
             gridTemplateColumns: 'repeat(8, 1fr)',
+            gridTemplateRows: 'repeat(8, 1fr)',
             border: '4px solid #121212',
             boxShadow: '4px 4px 0 rgba(0,0,0,.35)',
           }}

@@ -69,8 +69,12 @@ export function Terminal({ winId }: AppProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
-  useEffect(() => bottom.current?.scrollIntoView({ block: 'end' }), [lines]);
-  useEffect(() => inputRef.current?.focus(), []);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: 'end' });
+  }, [lines]);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   const print = (...nodes: ReactNode[]) => setLines((l) => [...l, ...nodes.map((node) => ({ id: lid++, node }))]);
 

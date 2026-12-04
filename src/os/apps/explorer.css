@@ -4,9 +4,8 @@
 .exp-nav:disabled { color: var(--shadow); text-shadow: 1px 1px 0 #fff; cursor: default; }
 .exp-address { flex: 1; padding: 6px 8px; font: 13px var(--mono); white-space: nowrap; overflow: hidden; }
 .exp-address .muted { color: #777; }
-.exp-globe { width: 26px; font-size: 18px; text-align: center; }
-.exp-globe.spin { animation: spin 0.5s steps(8) infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.exp-globe { width: 12px; height: 12px; margin: 0 6px; background: var(--good); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.25); }
+.exp-globe.busy { background: var(--accent); animation: flicker 0.3s steps(2) infinite; }
 
 .exp-main { flex: 1; display: flex; gap: 4px; min-height: 0; }
 .exp-side {

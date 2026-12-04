@@ -50,9 +50,7 @@ export function Explorer({ props }: AppProps) {
         <div className="exp-address sunken">
           <span className="muted">https://</span>namandadhich.in/{page === 'home' ? '' : page}
         </div>
-        <div className={`exp-globe ${loading ? 'spin' : ''}`} aria-hidden>
-          ◐
-        </div>
+        <div className={`exp-globe ${loading ? 'busy' : ''}`} title={loading ? 'Loading' : 'Done'} aria-hidden />
       </div>
       <div className="exp-main">
         <nav className="exp-side">
@@ -154,7 +152,7 @@ function Home({ go }: { go: (p: Page) => void }) {
         </div>
         <div className="stat">
           <b>{projects.length}</b>
-          <span>shipped projects</span>
+          <span>projects built</span>
         </div>
         <div className="stat">
           <b>{Object.values(skills).flat().length}</b>
