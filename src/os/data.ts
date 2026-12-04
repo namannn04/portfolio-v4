@@ -295,9 +295,9 @@ export const skills: Record<string, string[]> = {
 };
 
 export const socials = [
-  { id: 'github', label: 'GitHub', url: 'https://github.com/namannn04' },
-  { id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/in/namannn04' },
-  { id: 'x', label: 'X', url: 'https://x.com/namannn04' },
-  { id: 'instagram', label: 'Instagram', url: 'https://instagram.com/namannn04' },
-  { id: 'discord', label: 'Discord', url: 'https://discord.com/users/736213483581866053' },
+  { id: 'github', label: 'GitHub', handle: '@namannn04', url: 'https://github.com/namannn04' },
+  { id: 'linkedin', label: 'LinkedIn', handle: 'in/namannn04', url: 'https://linkedin.com/in/namannn04' },
+  { id: 'x', label: 'X', handle: '@namannn04', url: 'https://x.com/namannn04' },
+  { id: 'instagram', label: 'Instagram', handle: '@namannn04', url: 'https://instagram.com/namannn04' },
+  { id: 'discord', label: 'Discord', handle: 'Send me a DM', url: 'https://discord.com/users/736213483581866053' },
 ];

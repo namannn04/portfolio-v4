@@ -437,7 +437,7 @@ function Contact() {
         {socials.map((s) => (
           <a key={s.id} href={s.url} target="_blank" rel="noreferrer" className="social">
             <b>{s.label}</b>
-            <span className="muted">{s.url.replace(/^https?:\/\//, '')}</span>
+            <span className="social-handle">{s.handle}</span>
           </a>
         ))}
       </div>

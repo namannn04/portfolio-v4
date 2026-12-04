@@ -109,7 +109,11 @@
 /* contact */
 .socials { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .social { display: flex; flex-direction: column; gap: 3px; padding: 12px; border: 2px solid #121212; background: #fff; text-decoration: none; color: inherit; box-shadow: 3px 3px 0 #121212; font-size: 12.5px; }
+.social { min-width: 0; }
+.social b, .social-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.social-handle { color: #6f6b63; font-family: var(--mono); }
 .social:hover { background: #121212; color: var(--accent); }
+.social:hover .social-handle { color: #e8e4da; }
 
 @media (max-width: 760px) {
   .exp-side { display: none; }
