@@ -53,6 +53,11 @@ export class RoomAudio {
     this.ambient.gain.setTargetAtTime(1, ctx.currentTime, 1.5);
   }
 
+  dispose() {
+    void this.ctx?.close();
+    this.ctx = null;
+  }
+
   setMuted(m: boolean) {
     this.muted = m;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.05);

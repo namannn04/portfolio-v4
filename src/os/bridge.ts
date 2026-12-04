@@ -25,20 +25,22 @@ export function onSceneMessage(cb: (msg: SceneToOs) => void) {
 }
 
 // Forward raw input so the 3D keyboard and mouse can move in sync with the user.
-export function installInputBridge() {
+export function installInputBridge(): (() => void) | undefined {
   if (!embedded) return;
+  const abort = new AbortController();
+  const opts = { signal: abort.signal, capture: true };
   const held = new Set<string>();
   window.addEventListener('keydown', (e) => {
     if (held.has(e.code)) return;
     held.add(e.code);
     send({ type: 'os:key', key: e.code, down: true });
-  });
+  }, opts);
   window.addEventListener('keyup', (e) => {
     held.delete(e.code);
     send({ type: 'os:key', key: e.code, down: false });
-  });
-  window.addEventListener('pointerdown', () => send({ type: 'os:mouse', down: true }), true);
-  window.addEventListener('pointerup', () => send({ type: 'os:mouse', down: false }), true);
+  }, opts);
+  window.addEventListener('pointerdown', () => send({ type: 'os:mouse', down: true }), opts);
+  window.addEventListener('pointerup', () => send({ type: 'os:mouse', down: false }), opts);
   // Pointer position (0..1) so the 3D mouse can glide across the mouse pad.
   let queued: { x: number; y: number } | null = null;
   window.addEventListener(
@@ -50,6 +52,7 @@ export function installInputBridge() {
       });
       queued = { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight };
     },
-    true,
+    opts,
   );
+  return () => abort.abort();
 }

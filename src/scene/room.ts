@@ -111,7 +111,8 @@ function buildShell(g: THREE.Group) {
   poster.position.set(0.95, 1.62, -0.6);
   poster.rotation.z = -0.015;
   g.add(shadow(poster, false, true));
-  loadImage('/assets/nd-logo.png').then((img) => {
+  // wait for web fonts so the poster text is not drawn in a fallback face
+  Promise.all([loadImage('/assets/nd-logo.png'), document.fonts.ready]).then(([img]) => {
     (art.material as THREE.MeshStandardMaterial).map = posterTexture(img);
     (art.material as THREE.MeshStandardMaterial).needsUpdate = true;
   });

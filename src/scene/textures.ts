@@ -2,6 +2,12 @@ import * as THREE from 'three';
 
 // All surface textures are painted on canvases at runtime, so the room needs no image downloads.
 
+// next/font gives the web fonts generated family names; read them from the CSS variables.
+export function mono() {
+  const f = getComputedStyle(document.documentElement).getPropertyValue('--font-space-mono').trim();
+  return f ? `${f}, monospace` : 'monospace';
+}
+
 function canvas(w: number, h: number) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -97,7 +103,7 @@ export function rugTexture() {
 }
 
 export function labelTexture(text: string, opts: { w?: number; h?: number; bg?: string; fg?: string; font?: string } = {}) {
-  const { w = 512, h = 128, bg = 'transparent', fg = '#333', font = 'bold 64px "Space Mono", monospace' } = opts;
+  const { w = 512, h = 128, bg = 'transparent', fg = '#333', font = `bold 64px ${mono()}` } = opts;
   const [c, g] = canvas(w, h);
   if (bg !== 'transparent') {
     g.fillStyle = bg;
@@ -143,12 +149,12 @@ export function posterTexture(logo: HTMLImageElement | null) {
   }
   g.fillStyle = '#f5a524';
   g.textAlign = 'center';
-  g.font = 'bold 54px "Space Mono", monospace';
+  g.font = `bold 54px ${mono()}`;
   g.fillText('BUILD.', 300, 520);
   g.fillText('SHIP.', 300, 590);
   g.fillText('REPEAT.', 300, 660);
   g.fillStyle = '#777';
-  g.font = '22px "Space Mono", monospace';
+  g.font = `22px ${mono()}`;
   g.fillText('NAMAN DADHICH · 2026', 300, 760);
   return finish(c);
 }

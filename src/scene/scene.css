@@ -1,7 +1,7 @@
 :root {
   --accent: #f5a524;
-  --mono: 'Space Mono', 'Courier New', monospace;
-  --pixel: 'VT323', 'Courier New', monospace;
+  --mono: var(--font-space-mono), 'Courier New', monospace;
+  --pixel: var(--font-vt323), 'Courier New', monospace;
 }
 
 html, body {
@@ -104,7 +104,7 @@ body.focused .hud-btn:hover { opacity: 1; }
 }
 #loader.gone { opacity: 0; visibility: hidden; }
 .loader-inner { text-align: center; padding: 24px; max-width: 520px; }
-.loader-logo { font: 64px/1 var(--pixel); letter-spacing: 4px; }
+.loader-logo { margin: 0; font-weight: normal; font: 64px/1 var(--pixel); letter-spacing: 4px; }
 .loader-logo b { color: var(--accent); font-weight: normal; }
 .loader-sub { font-size: 11px; letter-spacing: 4px; color: #888; margin-top: 8px; }
 .loader-bar { width: 260px; height: 6px; margin: 34px auto 10px; background: #1d1d24; overflow: hidden; }

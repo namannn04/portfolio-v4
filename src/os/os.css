@@ -11,8 +11,8 @@
   --accent: #f5a524;
   --good: #39d98a;
   --ui-font: Tahoma, Verdana, 'Segoe UI', sans-serif;
-  --mono: 'Space Mono', 'Courier New', monospace;
-  --pixel: 'VT323', 'Courier New', monospace;
+  --mono: var(--font-space-mono), 'Courier New', monospace;
+  --pixel: var(--font-vt323), 'Courier New', monospace;
   font-size: 14px;
 }
 

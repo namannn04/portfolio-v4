@@ -4,14 +4,16 @@ An interactive 3D portfolio. You walk into a dark room at night, sit at a desk a
 
 ## What's inside
 
-**The room** (`src/scene`, Three.js)
+Built with **Next.js 16 (App Router)**, React 19, TypeScript and Three.js.
+
+**The room** (`/`, `src/scene`, Three.js)
 - Everything is built in code: the desk, CRT, keyboard, mouse, chessboard, lamp, mug, shelf, poster and the night skyline. No 3D model files are downloaded.
 - The OS runs in an iframe placed exactly over the CRT glass with `CSS3DRenderer`. A transparent "hole" in the WebGL canvas lets it show through.
 - Click the monitor to zoom in. Press `Esc` or click outside the screen to step back. Drag to look around.
 - The 3D keyboard keys and mouse move with what you type and click inside the OS.
 - Sound is synthesized with Web Audio: key clacks, mouse clicks, CRT hum, room tone and the power-on thunk.
 
-**NamanOS** (`src/os`, React)
+**NamanOS** (`/os`, `src/os`, React)
 - A boot screen, then a desktop with draggable and resizable windows, a taskbar, a start menu and a clock.
 - **My Showcase**: home, about, experience, projects, skills and contact.
 - **Terminal**: `help`, `neofetch`, `projects`, `open chess`, `sudo hire naman`, and a few more.
@@ -24,12 +26,22 @@ All portfolio content is in `src/os/data.ts`.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # static output in dist/
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-`/os.html?skipboot` opens the desktop on its own, without the 3D room. Phones are sent there when they tap the monitor.
+`/os?skipboot` opens the desktop on its own, without the 3D room. Phones are sent there when they tap the monitor.
+
+## Layout
+
+```
+src/app/            routes: / (room) and /os (desktop), layout with fonts + metadata
+src/components/     client wrappers that load the room and the OS in the browser only
+src/scene/          Three.js room, CSS3D screen, camera, audio
+src/os/             NamanOS: window manager, apps, chess engine, data.ts
+public/assets/      photos, logo, resume
+```
 
 ## Deploy
 
-The build is a static site with two entry pages (`index.html`, `os.html`), so it works on Vercel, Netlify or any static host with no extra config.
+Both routes are prerendered as static pages. Import the repo on Vercel and it deploys with no extra config.
