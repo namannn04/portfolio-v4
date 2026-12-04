@@ -3,6 +3,7 @@
 export type OsToScene =
   | { type: 'os:key'; key: string; down: boolean }
   | { type: 'os:mouse'; down: boolean }
+  | { type: 'os:pointer'; x: number; y: number }
   | { type: 'os:ready' }
   | { type: 'os:shutdown' };
 
@@ -38,4 +39,17 @@ export function installInputBridge() {
   });
   window.addEventListener('pointerdown', () => send({ type: 'os:mouse', down: true }), true);
   window.addEventListener('pointerup', () => send({ type: 'os:mouse', down: false }), true);
+  // Pointer position (0..1) so the 3D mouse can glide across the mouse pad.
+  let queued: { x: number; y: number } | null = null;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!queued) requestAnimationFrame(() => {
+        if (queued) send({ type: 'os:pointer', ...queued });
+        queued = null;
+      });
+      queued = { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight };
+    },
+    true,
+  );
 }
