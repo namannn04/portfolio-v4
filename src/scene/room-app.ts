@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
-import { buildRoom, SCREEN } from './room';
+import { buildRoom, SCREEN, SCREEN_PX } from './room';
 import { RoomAudio } from './audio';
 
 export function webglOk() {
@@ -86,7 +86,6 @@ export function initRoom(els: RoomElements): () => void {
   scene.add(room.group);
 
   // ---------- the screen: an iframe placed exactly over the CRT glass ----------
-  const SCREEN_PX = { w: 1280, h: 960 };
   const wrap = document.createElement('div');
   wrap.className = 'screen-wrap';
   // The power-on animation runs on an inner element: animating the CSS3D element itself
@@ -108,7 +107,7 @@ export function initRoom(els: RoomElements): () => void {
   cssScene.add(cssObj);
 
   // ---------- camera rig ----------
-  const IDLE_TARGET = new THREE.Vector3(-0.04, 1.0, -0.12);
+  const IDLE_TARGET = new THREE.Vector3(0.1, 1.0, -0.12);
   const rig = { yaw: 0.42, pitch: 0.2, radius: 1.5, dragYaw: 0, dragPitch: 0, px: 0, py: 0 };
   const focusPose = () => {
     const vFov = THREE.MathUtils.degToRad(camera.fov);
@@ -254,7 +253,7 @@ export function initRoom(els: RoomElements): () => void {
   const mouseHome = room.mouse.position.clone();
   function pressKey(code: string, down: boolean) {
     const k = room.keys.get(code);
-    if (k) k.position.y = k.userData.baseY - (down ? 0.004 : 0);
+    if (k) k.position.y = k.userData.baseY - (down ? (k.userData.press ?? 0.004) : 0);
     if (k || down) audio.key(down, code === 'Space' || code === 'Enter' || code === 'Backspace' || code.startsWith('Shift'));
   }
   addEventListener('message', (e) => {
@@ -266,7 +265,7 @@ export function initRoom(els: RoomElements): () => void {
         pressKey(m.key, m.down);
         break;
       case 'os:mouse':
-        room.mouseButton.position.y = room.mouseButton.userData.baseY - (m.down ? 0.0015 : 0);
+        room.mouseButton.position.y = room.mouseButton.userData.baseY - (m.down ? 0.0008 : 0);
         audio.click(m.down);
         if (mode === 'idle' && m.down) focusScreen();
         break;
@@ -329,10 +328,10 @@ export function initRoom(els: RoomElements): () => void {
     camera.position.copy(camPos);
     camera.lookAt(camTarget);
 
-    // CRT glow and LED follow the OS power state
+    // display glow and the tower's power LED follow the OS power state
     glow += ((screenOn ? 1 : 0) - glow) * (1 - Math.exp(-dt * 3));
-    room.screenGlow.intensity = glow * (0.55 + Math.sin(t * 60) * 0.02);
-    room.led.emissiveIntensity = 0.2 + glow * 2.2;
+    room.screenGlow.intensity = glow * 0.6;
+    room.led.emissiveIntensity = 0.3 + glow * 1.6;
 
     // mouse glides over the pad with the cursor inside the OS
     const mx = mouseHome.x + (pointerTarget.x - 0.5) * 0.14;

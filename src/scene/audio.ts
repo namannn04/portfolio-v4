@@ -1,4 +1,4 @@
-// Room sound: synthesized keyboard clacks, mouse clicks, a CRT whine and soft room tone.
+// Room sound: synthesized key taps, mouse clicks, a soft computer hum and room tone.
 
 export class RoomAudio {
   private ctx: AudioContext | null = null;
@@ -36,19 +36,13 @@ export class RoomAudio {
     src.connect(lp).connect(ag).connect(this.ambient);
     src.start();
 
-    // CRT: mains hum plus a very quiet flyback whine
+    // a barely audible fan hum from the desktop tower
     const hum = ctx.createOscillator();
-    hum.frequency.value = 50;
+    hum.frequency.value = 110;
     const hg = ctx.createGain();
-    hg.gain.value = 0.012;
+    hg.gain.value = 0.004;
     hum.connect(hg).connect(this.ambient);
     hum.start();
-    const whine = ctx.createOscillator();
-    whine.frequency.value = 15625;
-    const wg = ctx.createGain();
-    wg.gain.value = 0.0012;
-    whine.connect(wg).connect(this.ambient);
-    whine.start();
 
     this.ambient.gain.setTargetAtTime(1, ctx.currentTime, 1.5);
   }
@@ -81,10 +75,10 @@ export class RoomAudio {
   }
 
   key(down: boolean, big = false) {
-    const f = (big ? 1300 : 2400) + Math.random() * 900;
+    const f = (big ? 1600 : 3000) + Math.random() * 700;
     if (down) {
-      this.burst(f, 2.5, big ? 0.5 : 0.35, 0.035);
-      this.burst(f * 0.3, 1.2, 0.25, 0.05, 0.004);
+      this.burst(f, 2.5, big ? 0.3 : 0.2, 0.025);
+      this.burst(f * 0.35, 1.2, 0.12, 0.035, 0.003);
     } else this.burst(f * 1.4, 3, 0.12, 0.025);
   }
 
@@ -95,21 +89,23 @@ export class RoomAudio {
   powerOn() {
     const ctx = this.ctx;
     if (!ctx || !this.master || this.muted) return;
-    // degauss "thunk" + rising whine
-    this.burst(90, 0.8, 0.8, 0.5);
-    const o = ctx.createOscillator();
-    o.type = 'sawtooth';
-    const g = ctx.createGain();
+    // a soft, original power-on chord (two detuned sines per note, slow fade)
     const t = ctx.currentTime;
-    o.frequency.setValueAtTime(60, t);
-    o.frequency.exponentialRampToValueAtTime(140, t + 0.6);
-    g.gain.setValueAtTime(0.05, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
-    const lp = ctx.createBiquadFilter();
-    lp.frequency.value = 400;
-    o.connect(lp).connect(g).connect(this.master);
-    o.start();
-    o.stop(t + 0.9);
+    [349.23, 440, 523.25].forEach((f, i) => {
+      for (const detune of [-4, 4]) {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f;
+        o.detune.value = detune;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t + i * 0.04);
+        g.gain.exponentialRampToValueAtTime(0.03, t + i * 0.04 + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+        o.connect(g).connect(this.master!);
+        o.start(t + i * 0.04);
+        o.stop(t + 1.9);
+      }
+    });
   }
 
   whoosh() {

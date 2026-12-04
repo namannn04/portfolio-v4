@@ -27,7 +27,7 @@ export function Desktop() {
   const [startOpen, setStartOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [muted, setMute] = useState(false);
-  const [crt, setCrt] = useState(true);
+  const [crt, setCrt] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const zTop = useRef(10);
 

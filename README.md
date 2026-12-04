@@ -1,17 +1,17 @@
 # portfolio-v4 · Naman Dadhich
 
-An interactive 3D portfolio. You walk into a dark room at night, sit at a desk and use an old CRT computer. The computer runs **NamanOS**, a small retro desktop where the portfolio lives.
+An interactive 3D portfolio. You walk into a dark room at night, sit at a desk and use the computer on it. The all-in-one desktop runs **NamanOS**, a small retro desktop where the portfolio lives.
 
 ## What's inside
 
 Built with **Next.js 16 (App Router)**, React 19, TypeScript and Three.js.
 
 **The room** (`/`, `src/scene`, Three.js)
-- Everything is built in code: the desk, CRT, keyboard, mouse, chessboard, lamp, mug, shelf, poster and the night skyline. No 3D model files are downloaded.
-- The OS runs in an iframe placed exactly over the CRT glass with `CSS3DRenderer`. A transparent "hole" in the WebGL canvas lets it show through.
+- Everything is built in code: the desk, a 24-inch all-in-one desktop, a compact desktop tower, a closed laptop, over-ear headphones on a stand, the keyboard, mouse, chessboard, lamp, mug, shelf, poster and the night skyline. No 3D model files are downloaded.
+- The OS runs in an iframe placed exactly over the display glass with `CSS3DRenderer`. A transparent "hole" in the WebGL canvas lets it show through.
 - Click the monitor to zoom in. Press `Esc` or click outside the screen to step back. Drag to look around.
 - The 3D keyboard keys and mouse move with what you type and click inside the OS.
-- Sound is synthesized with Web Audio: key clacks, mouse clicks, CRT hum, room tone and the power-on thunk.
+- Sound is synthesized with Web Audio: key taps, mouse clicks, a soft fan hum, room tone and a power-on chord.
 
 **NamanOS** (`/os`, `src/os`, React)
 - A boot screen, then a desktop with draggable and resizable windows, a taskbar, a start menu and a clock.

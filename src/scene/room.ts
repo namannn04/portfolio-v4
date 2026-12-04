@@ -13,7 +13,9 @@ import {
 } from './textures';
 
 export const DESK_Y = 0.75;
-export const SCREEN = { center: new THREE.Vector3(0, 1.135, -0.0785), width: 0.384, height: 0.288 };
+// 24-inch all-in-one style display: 16:9 glass, the OS iframe is drawn exactly here
+export const SCREEN = { center: new THREE.Vector3(0, 1.08625, -0.1437), width: 0.52, height: 0.2925 };
+export const SCREEN_PX = { w: 1600, h: 900 };
 
 export type Room = {
   group: THREE.Group;
@@ -171,56 +173,56 @@ function buildDesk(g: THREE.Group) {
   g.add(shadow(pad, false, true));
 }
 
-// ---------------- CRT monitor ----------------
+// ---------------- shapes ----------------
+function roundRect(w: number, h: number, rTop: number, rBottom: number) {
+  const x = -w / 2;
+  const y = -h / 2;
+  const sh = new THREE.Shape();
+  sh.moveTo(x + rBottom, y);
+  sh.lineTo(x + w - rBottom, y);
+  if (rBottom) sh.quadraticCurveTo(x + w, y, x + w, y + rBottom);
+  sh.lineTo(x + w, y + h - rTop);
+  if (rTop) sh.quadraticCurveTo(x + w, y + h, x + w - rTop, y + h);
+  sh.lineTo(x + rTop, y + h);
+  if (rTop) sh.quadraticCurveTo(x, y + h, x, y + h - rTop);
+  sh.lineTo(x, y + rBottom);
+  if (rBottom) sh.quadraticCurveTo(x, y, x + rBottom, y);
+  return sh;
+}
+
+// colour scheme for the all-in-one, keyboard accents and headphones
+const PALETTE = { back: '#4c79b5', chin: '#a8c4e6', bezel: '#f4f4f6', alu: '#d9dadd', spaceGray: '#77787d' };
+
+// ---------------- all-in-one desktop (24" style) ----------------
 function buildMonitor(g: THREE.Group, clickables: THREE.Object3D[]) {
   const monitor = new THREE.Group();
-  const beige = mat('#d8d1bf', { roughness: 0.55 });
-  const beigeDark = mat('#bdb4a0', { roughness: 0.6 });
+  const backMat = mat(PALETTE.back, { roughness: 0.32, metalness: 0.55 });
+  const W = 0.56;
+  const bottom = DESK_Y + 0.105; // panel bottom edge
+  const chinH = 0.065;
+  const top = SCREEN.center.y + SCREEN.height / 2 + 0.02;
+  const H = top - bottom;
+  const Z = -0.15; // panel centre
+  const D = 0.0115; // panel thickness
 
-  const bezel = box(0.5, 0.44, 0.06, beige, 0.02);
-  bezel.position.set(0, 1.105, -0.11);
-  monitor.add(bezel);
-
-  // tapered tube housing: scale the rear face of a box
-  const bodyGeo = new THREE.BoxGeometry(0.46, 0.4, 0.36, 1, 1, 1);
-  const pos = bodyGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    if (pos.getZ(i) < 0) {
-      pos.setX(i, pos.getX(i) * 0.62);
-      pos.setY(i, pos.getY(i) * 0.7 + 0.02);
-    }
-  }
-  bodyGeo.computeVertexNormals();
-  const body = new THREE.Mesh(bodyGeo, beigeDark);
-  body.position.set(0, 1.1, -0.32);
+  const body = box(W, H, D, backMat, 0.0055);
+  body.position.set(0, bottom + H / 2, Z);
   monitor.add(body);
-  // vents
-  for (let i = 0; i < 7; i++) {
-    const v = box(0.2, 0.006, 0.01, mat('#8f8776'));
-    v.position.set(0, 1.25 - i * 0.012, -0.46);
-    v.rotation.x = -0.35;
-    monitor.add(v);
-  }
 
-  // inner dark frame around the glass
-  const frameShape = new THREE.Shape();
-  frameShape.moveTo(-0.215, -0.17);
-  frameShape.lineTo(0.215, -0.17);
-  frameShape.lineTo(0.215, 0.17);
-  frameShape.lineTo(-0.215, 0.17);
-  const hole = new THREE.Path();
-  // the hole is grown by the bevel size so the bevel stops exactly at the glass edge
-  const BEVEL = 0.004;
-  const hw = SCREEN.width / 2 + BEVEL;
-  const hh = SCREEN.height / 2 + BEVEL;
-  hole.moveTo(-hw, -hh);
-  hole.lineTo(-hw, hh);
-  hole.lineTo(hw, hh);
-  hole.lineTo(hw, -hh);
-  frameShape.holes.push(hole);
-  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(frameShape, { depth: 0.012, bevelEnabled: true, bevelSize: BEVEL, bevelThickness: 0.005, bevelSegments: 2 }), mat('#2a2925', { roughness: 0.4 }));
-  frame.position.set(0, SCREEN.center.y, -0.092);
-  monitor.add(frame);
+  const front = Z + D / 2 + 0.0003;
+  // white bezel around the glass
+  const bezelH = top - (bottom + chinH);
+  const bezel = new THREE.Mesh(new THREE.ShapeGeometry(roundRect(W, bezelH, 0.0055, 0), 6), mat(PALETTE.bezel, { roughness: 0.25 }));
+  bezel.position.set(0, bottom + chinH + bezelH / 2, front);
+  monitor.add(bezel);
+  // coloured chin
+  const chin = new THREE.Mesh(new THREE.ShapeGeometry(roundRect(W, chinH, 0, 0.0055), 6), mat(PALETTE.chin, { roughness: 0.3, metalness: 0.4 }));
+  chin.position.set(0, bottom + chinH / 2, front);
+  monitor.add(chin);
+  // camera dot
+  const cam = new THREE.Mesh(new THREE.CircleGeometry(0.0022, 16), mat('#1a1a1e', { roughness: 0.2 }));
+  cam.position.set(0, top - 0.01, front + 0.0002);
+  monitor.add(cam);
 
   // the "hole": writes transparent pixels so the CSS3D iframe behind the canvas shows through
   const screenHole = new THREE.Mesh(
@@ -232,65 +234,157 @@ function buildMonitor(g: THREE.Group, clickables: THREE.Object3D[]) {
   monitor.add(screenHole);
   clickables.push(screenHole);
 
-  // faint glass sheen drawn over the page
+  // faint glass reflection drawn over the page
   const sheenTex = (() => {
     const c = document.createElement('canvas');
     c.width = c.height = 256;
     const x = c.getContext('2d')!;
     const grd = x.createLinearGradient(0, 0, 256, 256);
-    grd.addColorStop(0, 'rgba(255,255,255,0.10)');
-    grd.addColorStop(0.35, 'rgba(255,255,255,0.025)');
-    grd.addColorStop(0.36, 'rgba(255,255,255,0)');
+    grd.addColorStop(0, 'rgba(255,255,255,0.07)');
+    grd.addColorStop(0.4, 'rgba(255,255,255,0.015)');
+    grd.addColorStop(0.41, 'rgba(255,255,255,0)');
     grd.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = grd;
     x.fillRect(0, 0, 256, 256);
-    const t = new THREE.CanvasTexture(c);
-    return t;
+    return new THREE.CanvasTexture(c);
   })();
   const sheen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.width, SCREEN.height), new THREE.MeshBasicMaterial({ map: sheenTex, transparent: true, depthWrite: false }));
-  sheen.position.copy(SCREEN.center).add(new THREE.Vector3(0, 0, 0.002));
+  sheen.position.copy(SCREEN.center).add(new THREE.Vector3(0, 0, 0.0015));
   sheen.name = 'sheen';
   monitor.add(sheen);
 
-  // brand label + power button + LED
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.03), new THREE.MeshBasicMaterial({ map: labelTexture('NDTRON', { fg: '#6d6656' }), transparent: true }));
-  label.position.set(-0.13, 0.912, -0.079);
-  monitor.add(label);
-  const btn = box(0.03, 0.018, 0.01, beigeDark, 0.003);
-  btn.position.set(0.17, 0.912, -0.078);
-  monitor.add(btn);
-  const led = new THREE.MeshStandardMaterial({ color: '#1a3d1a', emissive: '#2bff6a', emissiveIntensity: 0.2 });
-  const ledMesh = new THREE.Mesh(new THREE.SphereGeometry(0.004, 12, 12), led);
-  ledMesh.position.set(0.2, 0.912, -0.078);
-  monitor.add(ledMesh);
-
-  // stand
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.09, 24), beigeDark);
-  neck.position.set(0, DESK_Y + 0.06, -0.25);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.18, 0.025, 32), beige);
-  base.scale.z = 0.8;
-  base.position.set(0, DESK_Y + 0.0125, -0.24);
-  monitor.add(neck, base);
-
-  // sticky notes on the bezel
-  const notes: [string[], string, number, number, number][] = [
-    [["hire me", ":)"], "#ffe86b", 0.232, 1.29, -0.06],
-    [['git push', '--force?', 'NO.'], '#8ef0c4', -0.24, 1.0, 0.08],
-  ];
-  for (const [lines, col, x, y, rz] of notes) {
-    const n = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.065), mat('#fff', { map: stickyNoteTexture(lines, col), roughness: 0.9 }));
-    n.position.set(x, y, -0.072);
-    n.rotation.z = rz;
-    monitor.add(n);
-  }
+  // thin bent-aluminium stand in the same colour as the back
+  const foot = box(0.15, 0.006, 0.15, backMat, 0.004);
+  foot.position.set(0, DESK_Y + 0.003, -0.235);
+  const riserLen = Math.hypot(0.13, 0.227);
+  const riser = box(0.15, riserLen, 0.008, backMat, 0.003);
+  riser.position.set(0, DESK_Y + 0.006 + 0.227 / 2, -0.31 + 0.13 / 2 + 0.005);
+  riser.rotation.x = Math.atan2(0.13, 0.227);
+  monitor.add(foot, riser);
 
   shadow(monitor);
-  screenHole.castShadow = false;
+  for (const m of [screenHole, sheen, bezel, chin, cam]) m.castShadow = false;
   screenHole.receiveShadow = false;
-  sheen.castShadow = sheen.receiveShadow = false;
-  clickables.push(bezel, frame);
+  sheen.receiveShadow = false;
+  clickables.push(body, bezel, chin);
   g.add(monitor);
-  return { monitor, screenHole, led };
+  return { monitor, screenHole };
+}
+
+// ---------------- compact desktop tower (studio style) ----------------
+function buildStudio(g: THREE.Group) {
+  const studio = new THREE.Group();
+  const alu = mat(PALETTE.alu, { metalness: 0.9, roughness: 0.32 });
+  const S = 0.197;
+  const Hh = 0.095;
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.004, 48), mat('#2a2a2d', { roughness: 0.9 }));
+  foot.position.y = 0.002;
+  const body = box(S, Hh, S, alu, 0.022);
+  body.position.y = 0.004 + Hh / 2;
+  studio.add(foot, body);
+  const slot = mat('#151517', { roughness: 0.6 });
+  const fz = S / 2 + 0.0002;
+  for (const x of [-0.068, -0.052]) {
+    const port = box(0.009, 0.0032, 0.002, slot, 0.0012);
+    port.position.set(x, 0.035, fz);
+    studio.add(port);
+  }
+  const sd = box(0.024, 0.0018, 0.002, slot, 0.0008);
+  sd.position.set(0.045, 0.035, fz);
+  studio.add(sd);
+  const led = new THREE.MeshStandardMaterial({ color: '#dfe9ff', emissive: '#ffffff', emissiveIntensity: 0.2 });
+  const ledMesh = new THREE.Mesh(new THREE.CircleGeometry(0.0013, 12), led);
+  ledMesh.position.set(0.082, 0.035, fz + 0.0005);
+  studio.add(ledMesh);
+  // rear vent band
+  const vent = box(0.16, 0.012, 0.002, mat('#3b3c40', { roughness: 0.8 }), 0.001);
+  vent.position.set(0, 0.018, -fz);
+  studio.add(vent);
+
+  // a sticky note on top
+  const note = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.065), mat('#fff', { map: stickyNoteTexture(['hire me', ':)'], '#ffe86b'), roughness: 0.9 }));
+  note.rotation.set(-Math.PI / 2, 0, 0.25);
+  note.position.set(0.02, 0.004 + Hh + 0.0006, 0.02);
+  studio.add(note);
+
+  studio.position.set(0.44, DESK_Y, -0.25);
+  studio.rotation.y = -0.18;
+  g.add(shadow(studio));
+  return led;
+}
+
+// ---------------- closed laptop ----------------
+function buildLaptop(g: THREE.Group) {
+  const lap = new THREE.Group();
+  const shell = mat(PALETTE.spaceGray, { metalness: 0.85, roughness: 0.35 });
+  const W = 0.304;
+  const D = 0.215;
+  const base = box(W, 0.0072, D, shell, 0.007);
+  base.position.y = 0.0006 + 0.0036;
+  const seam = box(W - 0.006, 0.0006, D - 0.004, mat('#151517'), 0.006);
+  seam.position.y = 0.0075;
+  const lid = box(W, 0.0062, D, shell, 0.007);
+  lid.position.y = 0.0078 + 0.0031;
+  lap.add(base, seam, lid);
+  // hinge line at the back
+  const hinge = box(W - 0.08, 0.004, 0.006, mat('#2b2c30', { roughness: 0.5 }), 0.002);
+  hinge.position.set(0, 0.006, -D / 2 + 0.002);
+  lap.add(hinge);
+  lap.position.set(0.69, DESK_Y, 0.13);
+  lap.rotation.y = -0.22;
+  g.add(shadow(lap));
+}
+
+// ---------------- over-ear headphones hanging on a stand ----------------
+function buildHeadphoneStand(g: THREE.Group) {
+  const grp = new THREE.Group();
+  const standM = mat('#2b2c30', { metalness: 0.7, roughness: 0.35 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.062, 0.012, 40), standM);
+  base.position.y = 0.006;
+  const poleH = 0.27;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, poleH, 16), standM);
+  pole.position.y = 0.012 + poleH / 2;
+  const poleTop = 0.012 + poleH;
+  const saddle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.008, 10, 32, Math.PI), standM);
+  saddle.position.y = poleTop;
+  grp.add(base, pole, saddle);
+
+  const steel = mat('#cfd2d6', { metalness: 1, roughness: 0.25 });
+  const canopyM = mat('#8f969e', { roughness: 0.9 });
+  const cupM = mat('#9fc0d8', { metalness: 0.75, roughness: 0.3 });
+  const cushionM = mat('#c9d6df', { roughness: 1 });
+
+  const R = 0.088;
+  const bandY = poleTop + 0.045 + 0.016 - R; // band apex rests on the saddle
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(R + 0.006, 0.0032, 8, 48, Math.PI), steel);
+  frame.position.y = bandY;
+  const canopy = new THREE.Mesh(new THREE.TorusGeometry(R - 0.004, 0.01, 10, 48, Math.PI), canopyM);
+  canopy.scale.z = 2.2;
+  canopy.position.y = bandY;
+  grp.add(frame, canopy);
+
+  for (const side of [-1, 1]) {
+    const x = side * (R + 0.01);
+    // telescoping arm
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.03, 10), steel);
+    arm.position.set(side * (R + 0.006), bandY - 0.015, 0);
+    grp.add(arm);
+    const cup = box(0.03, 0.088, 0.072, cupM, 0.014);
+    cup.position.set(x + side * 0.006, bandY - 0.07, 0);
+    grp.add(cup);
+    const cushion = box(0.02, 0.08, 0.064, cushionM, 0.01);
+    cushion.position.set(x - side * 0.016, bandY - 0.07, 0);
+    grp.add(cushion);
+    if (side === 1) {
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.006, 20), steel);
+      crown.position.set(x + side * 0.016, bandY - 0.045, 0.024);
+      crown.rotation.z = Math.PI / 2;
+      grp.add(crown);
+    }
+  }
+  grp.position.set(0.73, DESK_Y, -0.4);
+  grp.rotation.y = -0.45;
+  g.add(shadow(grp));
 }
 
 // ---------------- keyboard ----------------
@@ -314,12 +408,12 @@ function buildKeyboard(g: THREE.Group) {
   const U = 0.0186;
   const width = 15 * U + 3.6 * U;
   const depth = 6 * U + 0.03;
-  const base = box(width + 0.024, 0.022, depth, mat('#cfc7b4', { roughness: 0.6 }), 0.006);
-  base.position.set(0, 0.011, 0);
+  const base = box(width + 0.016, 0.007, depth, mat(PALETTE.alu, { metalness: 0.85, roughness: 0.3 }), 0.005);
+  base.position.set(0, 0.0035, 0);
   kb.add(base);
-  const keyMat = mat('#e9e3d3', { roughness: 0.5 });
-  const modMat = mat('#a9a18d', { roughness: 0.5 });
-  const accentMat = mat('#f5a524', { roughness: 0.5 });
+  const keyMat = mat('#f7f7f9', { roughness: 0.45 });
+  const modMat = keyMat;
+  const accentMat = keyMat;
   const keys = new Map<string, THREE.Mesh>();
   const x0 = -width / 2 + 0.006;
   const z0 = -depth / 2 + 0.017;
@@ -329,9 +423,10 @@ function buildKeyboard(g: THREE.Group) {
       if (code !== '_') {
         const isMod = w > 1 || code.startsWith('F') || code === 'Escape';
         const m = code === 'Escape' || code === 'Enter' ? accentMat : isMod ? modMat : keyMat;
-        const k = box(w * U - 0.0025, 0.009, U - 0.0025, m, 0.0018);
-        k.position.set(x + (w * U) / 2, 0.026, z0 + r * U + (r > 0 ? 0.004 : 0));
+        const k = box(w * U - 0.0032, 0.0035, (r === 0 ? 0.6 : 1) * U - 0.0032, m, 0.0012);
+        k.position.set(x + (w * U) / 2, 0.0085, z0 + r * U + (r > 0 ? 0.004 : 0.004));
         k.userData.baseY = k.position.y;
+        k.userData.press = 0.0016;
         keys.set(code, k);
         kb.add(k);
       }
@@ -339,14 +434,16 @@ function buildKeyboard(g: THREE.Group) {
     }
   });
   for (const [code, cx, r] of ARROWS) {
-    const k = box(U - 0.0025, 0.009, U - 0.0025, modMat, 0.0018);
-    k.position.set(x0 + 15.4 * U + cx * U + U / 2, 0.026, z0 + r * U + 0.004);
+    // half-height arrows: up sits above down in the bottom row
+    const k = box(U - 0.0032, 0.0035, U / 2 - 0.0022, modMat, 0.001);
+    k.position.set(x0 + 15.4 * U + cx * U + U / 2, 0.0085, z0 + 5 * U + 0.004 + (r === 4 ? -U / 4 : U / 4));
     k.userData.baseY = k.position.y;
+    k.userData.press = 0.0016;
     keys.set(code, k);
     kb.add(k);
   }
   kb.position.set(-0.02, DESK_Y, 0.17);
-  kb.rotation.x = 0.04;
+  kb.rotation.x = 0.03;
   g.add(shadow(kb));
   return keys;
 }
@@ -354,27 +451,20 @@ function buildKeyboard(g: THREE.Group) {
 // ---------------- mouse ----------------
 function buildMouse(g: THREE.Group) {
   const mouse = new THREE.Group();
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), mat('#d8d1bf', { roughness: 0.5 }));
-  shell.scale.set(1, 0.55, 1.6);
-  shell.position.y = 0.012;
-  mouse.add(shell);
-  const button = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.004, 0.03), mat('#c8c0ac'));
-  button.position.set(-0.007, 0.026, -0.025);
-  button.userData.baseY = button.position.y;
-  mouse.add(button);
-  // cable to the back of the desk
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.01, -0.048),
-    new THREE.Vector3(0, 0.004, -0.12),
-    new THREE.Vector3(-0.05, 0.004, -0.22),
-    new THREE.Vector3(-0.2, 0.004, -0.33),
-    new THREE.Vector3(-0.3, 0.004, -0.42),
-  ]);
-  const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.0025, 6), mat('#cfc7b4'));
-  mouse.add(cable);
+  const baseM = mat(PALETTE.alu, { metalness: 0.85, roughness: 0.3 });
+  const plate = new THREE.Mesh(new THREE.SphereGeometry(0.03, 32, 12, 0, Math.PI * 2, Math.PI / 2 - 0.15, 0.15), baseM);
+  plate.scale.set(0.95, 0.4, 1.85);
+  plate.position.y = 0.0035;
+  mouse.add(plate);
+  // the whole top surface is the button
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.03, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat('#f7f7f9', { roughness: 0.18 }));
+  top.scale.set(0.95, 0.42, 1.85);
+  top.position.y = 0.0035;
+  top.userData.baseY = top.position.y;
+  mouse.add(top);
   mouse.position.set(0.37, DESK_Y + 0.004, 0.17);
   g.add(shadow(mouse));
-  return { mouse, button };
+  return { mouse, button: top };
 }
 
 // ---------------- props ----------------
@@ -455,7 +545,7 @@ function buildMug(g: THREE.Group) {
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.02), new THREE.MeshBasicMaterial({ map: labelTexture('</>', { fg: '#f5a524', font: 'bold 90px monospace' }), transparent: true }));
   logo.position.set(0, 0.055, 0.0362);
   mug.add(cup, bottom, coffee, handle, logo);
-  mug.position.set(0.62, DESK_Y, 0.02);
+  mug.position.set(0.62, DESK_Y, -0.07);
   mug.rotation.y = -0.6;
   g.add(shadow(mug));
 
@@ -474,7 +564,7 @@ function buildMug(g: THREE.Group) {
   for (let i = 0; i < 9; i++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false, opacity: 0 }));
     s.userData.t = i / 9;
-    s.userData.origin = new THREE.Vector3(0.62, DESK_Y + 0.09, 0.02);
+    s.userData.origin = new THREE.Vector3(0.62, DESK_Y + 0.09, -0.07);
     g.add(s);
     steam.push(s);
   }
@@ -527,8 +617,8 @@ function buildExtras(g: THREE.Group) {
   leg.position.set(0, -0.005, -0.03);
   leg.rotation.x = 0.4;
   frame.add(border, photo, leg);
-  frame.position.set(0.42, DESK_Y + 0.07, -0.32);
-  frame.rotation.set(-0.12, -0.35, 0);
+  frame.position.set(-0.45, DESK_Y + 0.07, -0.26);
+  frame.rotation.set(-0.12, 0.35, 0);
   g.add(shadow(frame));
   loadImage('/assets/profile.jpg').then((img) => {
     (photo.material as THREE.MeshStandardMaterial).map = photoFrameTexture(img);
@@ -539,13 +629,13 @@ function buildExtras(g: THREE.Group) {
   const colors = ['#24356b', '#7a2121', '#1f5a44'];
   colors.forEach((c, i) => {
     const b = box(0.2 - i * 0.012, 0.03, 0.15, mat(c, { roughness: 0.8 }), 0.003);
-    b.position.set(0.72, DESK_Y + 0.015 + i * 0.03, -0.28);
-    b.rotation.y = 0.2 + i * 0.18;
+    b.position.set(-0.56, DESK_Y + 0.015 + i * 0.03, -0.45);
+    b.rotation.y = -0.2 + i * 0.18;
     g.add(shadow(b));
   });
   const spine = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.022), new THREE.MeshBasicMaterial({ map: labelTexture('CLEAN CODE', { fg: '#e9e3d3', font: 'bold 52px serif' }), transparent: true }));
-  spine.position.set(0.72, DESK_Y + 0.075, -0.2);
-  spine.rotation.y = 0.56;
+  spine.position.set(-0.53, DESK_Y + 0.075, -0.375);
+  spine.rotation.y = 0.16;
   g.add(spine);
 
   // potted plant
@@ -562,19 +652,13 @@ function buildExtras(g: THREE.Group) {
     g.add(shadow(leaf));
   }
 
-  // headphones lying flat
-  const hp = new THREE.Group();
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 10, 32, Math.PI), mat('#1d1d22', { roughness: 0.4 }));
-  band.rotation.x = -Math.PI / 2;
-  hp.add(band);
-  for (const s of [-1, 1]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.025, 24), mat('#2b2b31', { roughness: 0.5 }));
-    cup.position.set(s * 0.07, 0.012, 0);
-    hp.add(cup);
-  }
-  hp.position.set(-0.36, DESK_Y + 0.008, -0.33);
-  hp.rotation.y = 0.5;
-  g.add(shadow(hp));
+
+  // a sticky note left on the desk
+  const note = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.065), mat('#fff', { map: stickyNoteTexture(['git push', '--force?', 'NO.'], '#8ef0c4'), roughness: 0.9 }));
+  note.rotation.set(-Math.PI / 2, 0, 0.3);
+  note.position.set(-0.33, DESK_Y + 0.0008, 0.27);
+  note.receiveShadow = true;
+  g.add(note);
 }
 
 function buildDust() {
@@ -596,7 +680,10 @@ export function buildRoom(): Room {
   const clickables: THREE.Object3D[] = [];
   buildShell(group);
   buildDesk(group);
-  const { monitor, screenHole, led } = buildMonitor(group, clickables);
+  const { monitor, screenHole } = buildMonitor(group, clickables);
+  const led = buildStudio(group);
+  buildLaptop(group);
+  buildHeadphoneStand(group);
   const keys = buildKeyboard(group);
   const { mouse, button } = buildMouse(group);
   buildChess(group);
@@ -606,9 +693,9 @@ export function buildRoom(): Room {
   const dust = buildDust();
   group.add(dust);
 
-  // light from the CRT itself
-  const screenGlow = new THREE.PointLight('#8fd6ff', 0.0, 1.4, 2);
-  screenGlow.position.set(0, 1.12, 0.12);
+  // light spilling from the display
+  const screenGlow = new THREE.PointLight('#dce8ff', 0.0, 1.5, 2);
+  screenGlow.position.set(0, 1.08, 0.05);
   group.add(screenGlow);
 
   return { group, screenHole, monitor, keys, mouse, mouseButton: button, led, screenGlow, lamp: spot, lampBulb: bulbMat, steam, dust, clickables };
