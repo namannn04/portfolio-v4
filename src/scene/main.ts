@@ -369,5 +369,3 @@ enterBtn.addEventListener('click', () => {
   }, 1200);
   setTimeout(() => showHint(isTouch ? 'Tap the monitor to use the computer · drag to look around' : 'Click the monitor to use the computer · drag to look around', 6000), 3400);
 });
-
-if (import.meta.env.DEV) Object.assign(window, { __dbg: { room, scene, camera, renderer } });
