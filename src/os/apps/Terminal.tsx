@@ -31,7 +31,7 @@ function neofetch() {
     ['user', 'namannn04@namanos'],
     ['os', 'NamanOS v4.0 (Three.js kernel)'],
     ['role', profile.role],
-    ['work', `${experience[0].title} @ ${experience[0].company}`],
+    ['work', `${experience[0].roles[0].title} @ ${experience[0].company}`],
     ['stack', 'Next.js, TypeScript, Node, Python'],
     ['location', profile.location],
     ['uptime', `${new Date().getFullYear() - 2023}+ years of shipping`],
@@ -125,7 +125,8 @@ export function Terminal({ winId }: AppProps) {
           ...experience.map((e) => (
             <span>
               <C c={A}>{e.period.padEnd(22)}</C>
-              {e.title} @ <b>{e.company}</b>
+              {e.roles[0].title} @ <b>{e.company}</b>
+              {e.roles.length > 1 && <C c={M}> (+{e.roles.length - 1} earlier role{e.roles.length > 2 ? 's' : ''})</C>}
             </span>
           )),
         );

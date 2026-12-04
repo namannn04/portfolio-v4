@@ -18,81 +18,142 @@ export const profile = {
 };
 
 export const about: string[] = [
-  "Hello! I'm Naman Dadhich, a Full Stack Developer with a passion for coding and more than two years of hands-on experience building web applications. I'm currently a Software Developer at Flickly, where I work on content publishing, AI-assisted survey tools, admin workflows, and SEO. Previously, I was an SDE Intern at Zelosify, building dashboard features and secure file-handling workflows. I started my journey with the MERN stack and now I primarily build projects using Next.js and TypeScript, focusing on scalable and efficient solutions. I am committed to building stylish, clean, and responsive user interfaces as well as robust, scalable backend systems that together deliver great user experiences.",
-  'My path into the field of web development was ignited in my second semester. Although my first projects during the third semester were learning bases in nature (as you can observe in my projects section), a real chance materialized when I spearheaded the development of a website for a hackathon as a project organizer. This one changed how I approached the work, focusing on collaborative work and enabling me to contribute more profoundly. I currently serve as the Head of the Development Department at the Geek Room Community, MSIT, where I lead and oversee development initiatives across multiple projects. Previously, I held the role of Head of Development at the Google Developer Group (GDG), formerly GDSC, MSIT chapter, and continue to contribute to the community as its Chief Advisor. Through these roles, I have gained extensive experience leading team-based projects, mentoring developers, and driving impactful technical solutions.',
+  "Hello! I'm Naman Dadhich, a Full Stack Developer with a passion for coding and more than two years of hands-on experience building web applications. I'm currently a Full Stack Engineer at Flickly, where I work on content publishing, AI-assisted survey tools, admin workflows, and SEO. Previously, I was an SDE Intern at Zelosify, building dashboard features and secure file-handling workflows. I started my journey with the MERN stack and now I primarily build projects using Next.js and TypeScript, focusing on scalable and efficient solutions. I am committed to building stylish, clean, and responsive user interfaces as well as robust, scalable backend systems that together deliver great user experiences.",
+  'My path into the field of web development was ignited in my second semester. Although my first projects during the third semester were learning bases in nature (as you can observe in my projects section), a real chance materialized when I spearheaded the development of a website for a hackathon as a project organizer. This one changed how I approached the work, focusing on collaborative work and enabling me to contribute more profoundly. At Geek Room MSIT I grew from Web Developer to Deputy Head and then Head of the Development Department, leading development initiatives across multiple projects. At the Google Developer Groups on Campus (formerly GDSC) MSIT chapter, I was Head of Development and later Chief Advisor. Today I work on Growth and Distribution at Geek Room. Through these roles, I have gained extensive experience leading team-based projects, mentoring developers, and driving impactful technical solutions.',
   'Beyond development leadership, I have been actively involved in organizing hackathons and ideathons, ranging from MLH-backed national-level to a global-level hackathon. I have also contributed as a mentor in multiple hackathons, supporting teams with technical guidance and strategic direction.',
   "Outside of the world of code, I absolutely love playing chess—even during boring college lectures, you'll often find me engrossed in a game. I also enjoy the quiet pleasures of listening to music and taking time to recharge. I am always eager to learn and grow as a coder, welcoming new challenges and striving to create meaningful digital solutions.",
 ];
 
-export type Experience = {
-  id: string;
+export type Role = {
   title: string;
-  company: string;
   period: string;
-  location?: string;
-  description: string;
+  mode?: string; // Remote, Hybrid, On-site
+  description?: string;
   highlights?: string[];
-  skills: string[];
-  image?: string;
-  current?: boolean;
 };
 
+export type Experience = {
+  id: string;
+  company: string;
+  type: 'Full-time' | 'Internship';
+  period: string; // whole time at the organisation
+  location?: string;
+  about?: string;
+  image?: string;
+  current?: boolean;
+  roles: Role[]; // newest first
+  skills: string[];
+};
+
+// Source of truth: LinkedIn (Dec 2026) for titles and dates, resume for the bullet points.
 export const experience: Experience[] = [
   {
     id: 'flickly',
-    title: 'Software Developer',
     company: 'Flickly',
+    type: 'Internship',
     period: 'Aug 2026 - Present',
-    location: 'Remote, Gurugram, India',
+    location: 'Gurugram, India',
     current: true,
-    highlights: [
-      'Built a content management system for case studies, playbooks, thought leadership, videos, and newsroom content, with admin editing, previews, and publishing workflows.',
-      'Developed AI survey question scoring and improvement suggestions across the Next.js app and Python agent, including scoring rules, LLM evaluation, caching, and tests.',
-      'Implemented admin controls for survey analytics access, user impersonation, and invitation management.',
-      'Improved public-page SEO with metadata, canonical URLs, structured data, and sitemap updates.',
+    roles: [
+      {
+        title: 'Full Stack Engineer',
+        period: 'Aug 2026 - Present',
+        mode: 'Hybrid',
+        highlights: [
+          'Built a content management system for case studies, playbooks, thought leadership, videos, and newsroom content, with admin editing, previews, and publishing workflows.',
+          'Developed AI survey question scoring and improvement suggestions across the Next.js app and Python agent, including scoring rules, LLM evaluation, caching, and tests.',
+          'Implemented admin controls for survey analytics access, user impersonation, and invitation management.',
+          'Improved public-page SEO with metadata, canonical URLs, structured data, and sitemap updates.',
+        ],
+      },
     ],
-    description:
-      'At Flickly, I built a content management system for case studies, playbooks, thought leadership, videos, and newsroom content, with admin editing, previews, and publishing workflows. I developed AI survey question scoring and improvement suggestions across the Next.js app and Python agent, including scoring rules, LLM evaluation, caching, and tests. I also implemented admin controls for survey analytics access, user impersonation, and invitations, and improved public-page SEO with metadata, canonical URLs, structured data, and sitemap updates.',
     skills: ['Next.js', 'Python', 'AI Agents', 'LLM Evaluation', 'CMS', 'SEO'],
   },
   {
-    id: 'zelosify',
-    title: 'SDE Intern',
-    company: 'Zelosify',
-    period: 'Jul 2025 - Sept 2025',
-    location: 'Remote, Tamil Nadu, India',
-    image: '/assets/zelosify.jpg',
-    highlights: [
-      'Developed and enhanced full-stack dashboard features using Next.js, Node.js, and PostgreSQL, improving user workflows and data management.',
-      'Integrated Amazon S3 for secure PDF uploads with dynamic S3 key generation and efficient file handling.',
-      'Implemented authentication and role-based access control using Keycloak across multiple dashboards.',
-      'Explored and integrated LLM-powered tools, including automatic ER diagram generation for improved database understanding.',
+    id: 'geekroom',
+    company: 'Geek Room',
+    type: 'Full-time',
+    period: 'Sep 2026 - Present',
+    location: 'New Delhi, India',
+    about: 'A community dedicated to helping each other get better at coding together.',
+    image: '/assets/gr.jpg',
+    current: true,
+    roles: [{ title: 'Growth and Distribution', period: 'Sep 2026 - Present', mode: 'Remote' }],
+    skills: ['Growth', 'Distribution', 'Community Building'],
+  },
+  {
+    id: 'geekroom-msit',
+    company: 'Geek Room MSIT',
+    type: 'Full-time',
+    period: 'Oct 2024 - Sep 2026',
+    location: 'New Delhi, India',
+    about: 'The MSIT chapter of the Geek Room coding community.',
+    image: '/assets/gr.jpg',
+    roles: [
+      {
+        title: 'Head of Development Department',
+        period: 'Aug 2025 - Sep 2026',
+        mode: 'Hybrid',
+        description: 'Led the development department and oversaw development initiatives across multiple chapter projects.',
+      },
+      {
+        title: 'Deputy Head of Development Department',
+        period: 'Feb 2025 - Aug 2025',
+        mode: 'Hybrid',
+        description:
+          'Supported ongoing technical initiatives and collaborated with the team on new projects, helping with team coordination, skill development and members’ professional profiles.',
+      },
+      { title: 'Web Developer', period: 'Oct 2024 - Feb 2025', mode: 'On-site' },
     ],
-    description:
-      'Zelosify is a growing technology company focused on simplifying Vendor and Contract Management for large enterprises. The company provides a platform where organizations can manage their entire vendor ecosystem — from contract creation and approvals to onboarding, workflow tracking, and compliance management in a secure and automated way. As a Software Development Engineer, I built responsive landing pages and role-based dashboards while maintaining CI/CD pipelines. I also implemented secure multi-user authentication via Keycloak and managed cloud storage using AWS S3.',
-    skills: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'Keycloak', 'AWS S3', 'Docker', 'LLM tooling'],
+    skills: ['Web Development', 'Full-Stack Development', 'Team Leadership', 'Community Building'],
   },
   {
     id: 'gdg',
-    title: 'Development Head',
-    company: 'Google Developer Groups on Campus - MSIT',
-    period: '2024 - Present',
-    current: true,
+    company: 'Google Developer Groups on Campus, MSIT',
+    type: 'Full-time',
+    period: 'Oct 2024 - Sep 2026',
+    location: 'New Delhi, India',
     image: '/assets/gdg.jpeg',
-    description:
-      'As Development Head at GDGOC MSIT, I actively promoted skill upliftment by organizing regular progress updates and providing growth opportunities. Initiated LinkedIn and GitHub profile challenges, assigned tasks, and facilitated hands-on projects to boost members’ professional presence. Collaborated closely with the design team to guide developers in building the club website, ensuring smooth coordination and successful project delivery.',
-    skills: ['Full Stack Development', 'Team Leadership', 'Project Management', 'Community Building', 'Technical Mentorship', 'Event Organization', 'Code Review'],
+    roles: [
+      {
+        title: 'Chief Advisor',
+        period: 'Aug 2025 - Sep 2026',
+        mode: 'Hybrid',
+        description: 'Advised the chapter leadership after my term as Head of Development.',
+      },
+      {
+        title: 'Head of Development Department',
+        period: 'Oct 2024 - Aug 2025',
+        highlights: [
+          'Led a team of developers and organised coding workshops, hands-on sessions and hackathons to help students improve their technical skills.',
+          'Ran LinkedIn and GitHub profile challenges, assigned tasks, and facilitated hands-on projects to boost members’ professional presence.',
+          'Worked with the design team to guide developers building the club website through to delivery.',
+        ],
+      },
+    ],
+    skills: ['Leadership', 'Web Development', 'Technical Mentorship', 'Event Organization', 'Code Review'],
   },
   {
-    id: 'geekroom',
-    title: 'Development Deputy Head',
-    company: 'Geek Room',
-    period: '2025 - Present',
-    current: true,
-    image: '/assets/gr.jpg',
-    description:
-      'Recently appointed as Development Deputy Head at Geek Room, where I am supporting ongoing technical initiatives and collaborating with the team on new projects. Assisting in team coordination, skill development, and focusing on helping members improve their professional profiles. Contributing to a positive and productive environment as we work on upcoming projects.',
-    skills: ['Team Collaboration', 'Communication', 'Problem Solving', 'Technical Support', 'Community Building'],
+    id: 'zelosify',
+    company: 'Zelosify',
+    type: 'Internship',
+    period: 'Jul 2025 - Sep 2025',
+    location: 'Delhi, India',
+    image: '/assets/zelosify.jpg',
+    roles: [
+      {
+        title: 'SDE Intern',
+        period: 'Jul 2025 - Sep 2025',
+        mode: 'Remote',
+        highlights: [
+          'Developed and enhanced full-stack dashboard features using Next.js, Node.js, and PostgreSQL, improving user workflows and data management.',
+          'Integrated Amazon S3 for secure PDF uploads with dynamic S3 key generation and efficient file handling.',
+          'Implemented authentication and role-based access control using Keycloak across multiple dashboards.',
+          'Explored and integrated LLM-powered tools, including automatic ER diagram generation for improved database understanding.',
+        ],
+      },
+    ],
+    skills: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma ORM', 'Keycloak', 'AWS S3', 'LLM tooling'],
   },
 ];
 

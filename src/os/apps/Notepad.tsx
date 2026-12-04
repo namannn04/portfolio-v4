@@ -3,7 +3,8 @@ import { useOs } from '../context';
 const TEXT = `Hey, welcome to NamanOS!
 
 I'm Naman Dadhich, a Full Stack Developer from New Delhi.
-Currently: Software Developer @ Flickly.
+Currently: Full Stack Engineer @ Flickly,
+and Growth & Distribution @ Geek Room.
 
 This whole computer is my portfolio. Have a look around:
 

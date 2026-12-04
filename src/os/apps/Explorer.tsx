@@ -124,7 +124,7 @@ function Home({ go }: { go: (p: Page) => void }) {
             Dadhich
           </h1>
           <div className="home-role">
-            &gt; <Typer words={['Full Stack Developer', 'Software Developer @ Flickly', 'Open Source Contributor', 'Freelancer', 'Chess enjoyer ♞']} />
+            &gt; <Typer words={['Full Stack Developer', 'Full Stack Engineer @ Flickly', 'Growth @ Geek Room', 'Open Source Contributor', 'Freelancer', 'Chess enjoyer ♞']} />
           </div>
           <p className="lead">
             I build stylish, clean and responsive interfaces backed by robust, scalable systems. Mostly Next.js and TypeScript, with a growing amount
@@ -167,7 +167,7 @@ function Home({ go }: { go: (p: Page) => void }) {
       <div className="now-card" onClick={() => go('experience')} role="button" tabIndex={0}>
         <span className="pill">NOW</span>
         <div>
-          <b>{current.title}</b> at <b>{current.company}</b>
+          <b>{current.roles[0].title}</b> at <b>{current.company}</b>
           <div className="muted">{current.period} · content publishing, AI-assisted survey tools, admin workflows, SEO</div>
         </div>
         <span className="arrow">→</span>
@@ -243,6 +243,7 @@ function ExperiencePage() {
               <span className="xp-dot" data-current={x.current ? '1' : '0'} />
               <span>
                 <b>{x.company}</b>
+                <small className="xp-role">{x.roles[0].title}</small>
                 <small>{x.period}</small>
               </span>
             </button>
@@ -250,20 +251,31 @@ function ExperiencePage() {
         </div>
         <div className="xp-detail" key={e.id}>
           {e.image && <img src={e.image} alt="" className="xp-img" />}
-          <h2>{e.title}</h2>
+          <h2>{e.company}</h2>
           <div className="xp-meta">
-            {e.company} · {e.period}
+            {e.type} · {e.period}
             {e.location && <> · {e.location}</>}
           </div>
-          {e.highlights ? (
-            <ul className="bullets">
-              {e.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>{e.description}</p>
-          )}
+          {e.about && <p className="muted">{e.about}</p>}
+          <div className={e.roles.length > 1 ? 'roles multi' : 'roles'}>
+            {e.roles.map((r) => (
+              <div key={r.title + r.period} className="role">
+                <h3>{r.title}</h3>
+                <div className="role-meta">
+                  {r.period}
+                  {r.mode && <> · {r.mode}</>}
+                </div>
+                {r.description && <p>{r.description}</p>}
+                {r.highlights && (
+                  <ul className="bullets">
+                    {r.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
           <div>
             {e.skills.map((s) => (
               <span key={s} className="tag">

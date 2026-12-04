@@ -135,3 +135,15 @@
   color: var(--accent);
   background: repeating-linear-gradient(45deg, #161616 0 10px, #1d1d1d 10px 20px);
 }
+
+/* multi-role timeline inside one organisation */
+.xp-item small { display: block; }
+.xp-item .xp-role { color: #3a3a3a; font: 12px var(--ui-font); margin: 1px 0; }
+.roles { margin-top: 14px; }
+.roles.multi { border-left: 2px dashed #cfcac0; padding-left: 16px; margin-left: 4px; }
+.role { position: relative; margin-bottom: 18px; }
+.roles.multi .role::before { content: ''; position: absolute; left: -22px; top: 6px; width: 8px; height: 8px; background: #121212; }
+.roles.multi .role:first-child::before { background: var(--accent); }
+.role h3 { margin: 0; font: bold 15px var(--mono); }
+.role-meta { font: 12px var(--mono); color: #8a857b; margin: 2px 0 8px; }
+.role p { margin-bottom: 8px; }
